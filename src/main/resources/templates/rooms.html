@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Hotellbokning</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+<div class="rooms-container" th:with="hasDates=${startDate != null and endDate != null}">
+    <h1>Tillgängliga Rum</h1>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Rumstyp</th>
+            <th>Extrasäng</th>
+            <th>Pris per natt</th>
+            <th th:if="${hasDates}">Boka</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="room : ${rooms}">
+
+            <td>
+                <span th:text="${room.roomType.name() == 'SINGLE' ? 'Enkelrum' : 'Dubbelrum'}"></span>
+                <span th:text="' (' + ${room.description} + ')'"></span>
+            </td>
+
+            <td>
+                <th:block th:if="${room.roomType.name() == 'DOUBLE'}">
+                    <input th:if="${hasDates}"
+                           type="checkbox"
+                           name="extraBed"
+                           value="true"
+                           th:form="${activeCustomer == null}
+                            ? 'bookingForm-' + ${room.id}
+                            : 'loggedInBookingForm-' + ${room.id}">
+                    <span th:unless="${hasDates}">Ja</span>
+                </th:block>
+            </td>
+
+            <td th:text="${room.price} + ' kr'"></td>
+
+            <!-- Boka -->
+            <td th:if="${hasDates}">
+
+                <!-- Ej inloggad -->
+                <form
+                        th:if="${activeCustomer == null}"
+                        th:id="'bookingForm-' + ${room.id}"
+                        th:action="@{/customers/form}"
+                        method="get">
+
+                    <input type="hidden"
+                           name="roomId"
+                           th:value="${room.id}">
+
+                    <input type="hidden"
+                           name="startDate"
+                           th:value="${startDate}">
+
+                    <input type="hidden"
+                           name="endDate"
+                           th:value="${endDate}">
+
+                    <button type="submit">
+                        Boka rum
+                    </button>
+                </form>
+
+                <!-- Inloggad -->
+                <form
+                        th:if="${activeCustomer != null}"
+                        th:id="'loggedInBookingForm-' + ${room.id}"
+                        th:action="@{/bookings/form}"
+                        method="get">
+
+                    <input type="hidden"
+                           name="roomId"
+                           th:value="${room.id}">
+
+                    <input type="hidden"
+                           name="startDate"
+                           th:value="${startDate}">
+
+                    <input type="hidden"
+                           name="endDate"
+                           th:value="${endDate}">
+
+                    <button type="submit">
+                        Boka rum
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <a th:href="@{/}" th:text="${hasDates ? 'Till startsidan' : 'Sök lediga rum'}">Till startsidan</a>
+</div>
+</body>
+</html>
