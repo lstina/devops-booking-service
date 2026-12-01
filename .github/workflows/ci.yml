@@ -20,11 +20,10 @@ jobs:
           MYSQL_USER: backend2_booking_test_app
           MYSQL_PASSWORD: ci-booking-${{ github.run_id }}-${{ github.run_attempt }}
           MYSQL_ROOT_PASSWORD: ci-root-${{ github.run_id }}-${{ github.run_attempt }}
-          MYSQL_PWD: ci-booking-${{ github.run_id }}-${{ github.run_attempt }}
         ports:
           - "127.0.0.1:3306:3306"
         options: >-
-          --health-cmd "mysql --protocol=TCP -h 127.0.0.1 -u backend2_booking_test_app -D backend2_booking_test -e 'SELECT 1'"
+          --health-cmd "MYSQL_PWD=$MYSQL_PASSWORD mysql --protocol=TCP -h 127.0.0.1 -u backend2_booking_test_app -D backend2_booking_test -e 'SELECT 1'"
           --health-interval 5s
           --health-timeout 5s
           --health-start-period 20s
